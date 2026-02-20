@@ -1,0 +1,143 @@
+@model Project.ViewModels.ChildDetailsViewModel
+
+@{
+    ViewData["Title"] = "Child Details";
+}
+
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <a asp-action="Dashboard" class="btn btn-outline-secondary mb-3">
+                <i class="bi bi-arrow-left"></i> Back to Dashboard
+            </a>
+            <h1>@Model.Child.FirstName @Model.Child.LastName</h1>
+            <hr />
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Child Information</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Full Name:</strong> @Model.Child.FirstName @Model.Child.LastName</p>
+                    <p><strong>Birth Date:</strong> @Model.Child.BirthDate.ToString("MMMM dd, yyyy")</p>
+                    <p><strong>Age:</strong> @((int)((DateTime.Today - Model.Child.BirthDate).TotalDays / 365.25)) years old</p>
+                    <p><strong>Gender:</strong> @Model.Child.Gender</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Vaccination Schedule</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.VaccinationSchedules.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Vaccine Name</th>
+                                        <th>Dose Number</th>
+                                        <th>Due Date</th>
+                                        <th>Taken Date</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var schedule in Model.VaccinationSchedules)
+                                    {
+                                        <tr>
+                                            <td>@schedule.Vaccine.VaccineName</td>
+                                            <td>Dose @schedule.DoseNumber</td>
+                                            <td>@schedule.DueDate.ToString("MMM dd, yyyy")</td>
+                                            <td>
+                                                @if (schedule.TakenDate.HasValue)
+                                                {
+                                                    @schedule.TakenDate.Value.ToString("MMM dd, yyyy")
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">Not taken</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (schedule.Status == Project.Models.Enums.VaccineStatus.Taken)
+                                                {
+                                                    <span class="badge bg-success">Taken</span>
+                                                }
+                                                else if (schedule.Status == Project.Models.Enums.VaccineStatus.Pending)
+                                                {
+                                                    <span class="badge bg-warning text-dark">Pending</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-danger">Missed</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info" role="alert">
+                            No vaccination schedules available for this child yet.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0">Measurement History</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Measurements.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Weight (kg)</th>
+                                        <th>Height (cm)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var measurement in Model.Measurements.OrderByDescending(m => m.Date))
+                                    {
+                                        <tr>
+                                            <td>@measurement.Date.ToString("MMM dd, yyyy")</td>
+                                            <td>@measurement.Weight kg</td>
+                                            <td>@measurement.Height cm</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info" role="alert">
+                            No measurements recorded for this child yet.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
